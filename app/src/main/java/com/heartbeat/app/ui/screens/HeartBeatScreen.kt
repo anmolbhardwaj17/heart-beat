@@ -808,22 +808,28 @@ private fun ThemeToggle(
                 .background(if (isDark) activeBg else Color.Transparent),
             contentAlignment = Alignment.Center
         ) {
-            Canvas(modifier = Modifier.size(16.dp)) {
+            Canvas(modifier = Modifier.size(18.dp)) {
                 val w = size.width
                 val h = size.height
                 val col = if (isDark) colors.accent else colors.textTertiary
-                // Crescent moon: outer circle minus inner circle offset
+                // Crescent moon using two arcs
+                val cx = w * 0.45f
+                val cy = h * 0.5f
+                val r = w * 0.38f
+                // Outer circle (main moon body)
                 val moonPath = Path().apply {
-                    // Full circle
-                    addOval(androidx.compose.ui.geometry.Rect(w * 0.1f, h * 0.05f, w * 0.85f, h * 0.95f))
+                    // Full outer arc
+                    addOval(androidx.compose.ui.geometry.Rect(cx - r, cy - r, cx + r, cy + r))
                 }
-                drawPath(moonPath, color = col, style = Stroke(width = 1.8f, cap = StrokeCap.Round))
-                // Cut-out to make crescent (draw a filled circle in bg color)
+                drawPath(moonPath, color = col)
+                // Inner cutout circle offset to top-right to create crescent
                 drawCircle(
-                    color = if (isDark) activeBg else toggleBg,
-                    radius = w * 0.32f,
-                    center = Offset(w * 0.65f, h * 0.3f)
+                    color = if (isDark) Color(0xFF1A1A1A).copy(alpha = 0.85f) else toggleBg,
+                    radius = r * 0.82f,
+                    center = Offset(cx + r * 0.55f, cy - r * 0.35f)
                 )
+                // Re-draw a thin stroke for definition
+                drawPath(moonPath, color = col, style = Stroke(width = 1.2f))
             }
         }
         // Sun icon (light mode)
