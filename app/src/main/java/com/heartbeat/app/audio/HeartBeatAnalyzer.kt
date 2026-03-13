@@ -106,6 +106,31 @@ class HeartBeatAnalyzer {
             }
         }
 
+        // Subharmonic check: if bestLag might be a 2x multiple of the true period,
+        // check if there's a strong peak at half the lag (double the BPM).
+        // This prevents octave errors where 120 BPM is reported as 60 BPM.
+        val halfLag = bestLag / 2
+        if (halfLag >= minLag) {
+            val halfCorr = autocorrAt(envData, halfLag)
+            // If the half-lag correlation is at least 70% of the best, prefer it —
+            // autocorrelation always has a peak at 2x the true period, but the
+            // true period peak is usually comparable or stronger when normalized.
+            if (halfCorr > bestCorr * 0.70f) {
+                bestLag = halfLag
+                bestCorr = halfCorr
+            }
+        }
+
+        // Also check 1/3 lag for triple-octave errors (e.g. 180 BPM read as 60)
+        val thirdLag = bestLag / 3
+        if (thirdLag >= minLag) {
+            val thirdCorr = autocorrAt(envData, thirdLag)
+            if (thirdCorr > bestCorr * 0.65f) {
+                bestLag = thirdLag
+                bestCorr = thirdCorr
+            }
+        }
+
         // Parabolic interpolation
         val refinedLag = if (bestLag > minLag && bestLag < maxLag) {
             val cm = autocorrAt(envData, bestLag - 1)

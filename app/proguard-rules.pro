@@ -1,2 +1,10 @@
 # HeartBeat ProGuard rules
--keepclassmembers class com.heartbeat.app.** { *; }
+
+# Keep data classes used with JSON serialization
+-keepclassmembers class com.heartbeat.app.data.HeartBeatRecord { *; }
+
+# Coroutines
+-dontwarn kotlinx.coroutines.**
+
+# Compose
+-dontwarn androidx.compose.**

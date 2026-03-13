@@ -7,10 +7,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
-import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
-import com.heartbeat.app.ui.theme.HeartBeatColors
+import com.heartbeat.app.ui.theme.HeartBeatTheme
 import kotlin.math.abs
 
 @Composable
@@ -18,10 +17,12 @@ fun WaveformView(
     waveformData: List<Float>,
     modifier: Modifier = Modifier
 ) {
+    val colors = HeartBeatTheme.colors
+
     Canvas(
         modifier = modifier
             .fillMaxWidth()
-            .height(140.dp)
+            .height(100.dp)
     ) {
         val width = size.width
         val height = size.height
@@ -29,7 +30,7 @@ fun WaveformView(
 
         // Baseline
         drawLine(
-            color = HeartBeatColors.border.copy(alpha = 0.15f),
+            color = colors.border.copy(alpha = 0.3f),
             start = Offset(0f, centerY),
             end = Offset(width, centerY),
             strokeWidth = 0.5f
@@ -41,9 +42,7 @@ fun WaveformView(
         val amp = height * 0.40f
         val stepX = width / (waveformData.size - 1).toFloat()
 
-        // Build the main waveform path
         val path = Path()
-        // Build a fill path (area under curve to center)
         val fillPath = Path()
 
         for (i in waveformData.indices) {
@@ -66,7 +65,6 @@ fun WaveformView(
             }
         }
 
-        // Close fill path back to center
         fillPath.lineTo(width, centerY)
         fillPath.close()
 
@@ -75,9 +73,9 @@ fun WaveformView(
             path = fillPath,
             brush = Brush.verticalGradient(
                 colors = listOf(
-                    HeartBeatColors.accent.copy(alpha = 0.10f),
+                    colors.accent.copy(alpha = 0.12f),
                     Color.Transparent,
-                    HeartBeatColors.accent.copy(alpha = 0.06f)
+                    colors.accent.copy(alpha = 0.06f)
                 ),
                 startY = 0f,
                 endY = height
@@ -87,7 +85,7 @@ fun WaveformView(
         // Glow behind the line
         drawPath(
             path = path,
-            color = HeartBeatColors.accent.copy(alpha = 0.12f),
+            color = colors.accent.copy(alpha = 0.10f),
             style = Stroke(
                 width = 6.dp.toPx(),
                 cap = StrokeCap.Round,
@@ -100,15 +98,15 @@ fun WaveformView(
             path = path,
             brush = Brush.horizontalGradient(
                 colors = listOf(
-                    HeartBeatColors.accent.copy(alpha = 0.2f),
-                    HeartBeatColors.accent.copy(alpha = 0.9f),
-                    HeartBeatColors.accent,
-                    HeartBeatColors.accent,
-                    HeartBeatColors.accent.copy(alpha = 0.5f)
+                    colors.accent.copy(alpha = 0.2f),
+                    colors.accent.copy(alpha = 0.9f),
+                    colors.accent,
+                    colors.accent,
+                    colors.accent.copy(alpha = 0.5f)
                 )
             ),
             style = Stroke(
-                width = 1.8f.dp.toPx(),
+                width = 1.5f.dp.toPx(),
                 cap = StrokeCap.Round,
                 join = StrokeJoin.Round
             )

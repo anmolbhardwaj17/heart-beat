@@ -8,12 +8,12 @@ import androidx.compose.ui.unit.sp
 object HeartBeatTypography {
     private val fontFamily = FontFamily.SansSerif
 
-    // Giant BPM number — bold and massive
+    // Giant BPM number — extra bold
     val bpmNumber = TextStyle(
         fontFamily = fontFamily,
-        fontWeight = FontWeight.W700,
-        fontSize = 112.sp,
-        letterSpacing = (-3).sp
+        fontWeight = FontWeight.W800,
+        fontSize = 72.sp,
+        letterSpacing = (-2.5).sp
     )
 
     val displayLarge = TextStyle(
@@ -32,16 +32,16 @@ object HeartBeatTypography {
 
     val titleLarge = TextStyle(
         fontFamily = fontFamily,
-        fontWeight = FontWeight.W500,
-        fontSize = 20.sp,
-        letterSpacing = (-0.5).sp
+        fontWeight = FontWeight.W700,
+        fontSize = 17.sp,
+        letterSpacing = (-0.3).sp
     )
 
     val titleMedium = TextStyle(
         fontFamily = fontFamily,
-        fontWeight = FontWeight.W500,
+        fontWeight = FontWeight.W700,
         fontSize = 16.sp,
-        letterSpacing = (-0.3).sp
+        letterSpacing = (-0.2).sp
     )
 
     val bodyLarge = TextStyle(
@@ -61,22 +61,43 @@ object HeartBeatTypography {
     val bodySmall = TextStyle(
         fontFamily = fontFamily,
         fontWeight = FontWeight.W400,
-        fontSize = 12.sp,
+        fontSize = 13.sp,
         letterSpacing = 0.sp
+    )
+
+    val statValue = TextStyle(
+        fontFamily = fontFamily,
+        fontWeight = FontWeight.W700,
+        fontSize = 20.sp,
+        letterSpacing = (-0.3).sp
     )
 
     val labelSmall = TextStyle(
         fontFamily = fontFamily,
-        fontWeight = FontWeight.W500,
+        fontWeight = FontWeight.W600,
         fontSize = 11.sp,
-        letterSpacing = 0.5.sp
+        letterSpacing = 1.sp
     )
 
     val labelTiny = TextStyle(
         fontFamily = fontFamily,
         fontWeight = FontWeight.W600,
-        fontSize = 9.sp,
+        fontSize = 10.sp,
+        letterSpacing = 0.8.sp
+    )
+
+    val bpmLabel = TextStyle(
+        fontFamily = fontFamily,
+        fontWeight = FontWeight.W500,
+        fontSize = 13.sp,
         letterSpacing = 1.5.sp
+    )
+
+    val zoneBadge = TextStyle(
+        fontFamily = fontFamily,
+        fontWeight = FontWeight.W700,
+        fontSize = 11.sp,
+        letterSpacing = 1.sp
     )
 
     val mono = TextStyle(
