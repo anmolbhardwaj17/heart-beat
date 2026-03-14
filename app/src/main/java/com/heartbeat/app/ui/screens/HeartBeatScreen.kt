@@ -508,7 +508,7 @@ private fun MonitorTab(
 
         // Zone badge — outside the ring with spacing
         if (hasBpm) {
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(20.dp))
             val (zone, zoneColor) = getHeartRateZone(bpm, colors)
             Row(
                 verticalAlignment = Alignment.CenterVertically,
