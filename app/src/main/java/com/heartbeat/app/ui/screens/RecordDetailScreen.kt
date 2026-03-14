@@ -105,8 +105,17 @@ fun RecordDetailScreen(
         // ── BPM Hero with ripple animation ──
         Spacer(modifier = Modifier.weight(0.2f))
 
-        // Animated ripple rings
+        // Animated pulse + ripple rings
         val infiniteTransition = rememberInfiniteTransition(label = "detail")
+        val pulseScale by infiniteTransition.animateFloat(
+            initialValue = 1f,
+            targetValue = 1.03f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(800, easing = FastOutSlowInEasing),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "pulse"
+        )
         val ring1 by infiniteTransition.animateFloat(
             initialValue = 0f, targetValue = 1f,
             animationSpec = infiniteRepeatable(
@@ -136,7 +145,7 @@ fun RecordDetailScreen(
                 val center = Offset(size.width / 2, size.height / 2)
                 val maxRadius = size.minDimension / 2
 
-                // Radial glow
+                // Radial glow — pulses
                 drawCircle(
                     brush = Brush.radialGradient(
                         colors = listOf(
@@ -145,22 +154,22 @@ fun RecordDetailScreen(
                             Color.Transparent
                         ),
                         center = center,
-                        radius = maxRadius
+                        radius = maxRadius * pulseScale
                     ),
-                    radius = maxRadius,
+                    radius = maxRadius * pulseScale,
                     center = center
                 )
-                // Outer ring
+                // Outer ring — pulses
                 drawCircle(
                     color = colors.accent.copy(alpha = 0.18f),
-                    radius = maxRadius,
+                    radius = maxRadius * pulseScale,
                     center = center,
                     style = Stroke(width = 1.5f)
                 )
-                // Inner ring
+                // Inner ring — pulses
                 drawCircle(
                     color = colors.accent.copy(alpha = 0.08f),
-                    radius = maxRadius * 0.84f,
+                    radius = maxRadius * 0.84f * pulseScale,
                     center = center,
                     style = Stroke(width = 1f)
                 )

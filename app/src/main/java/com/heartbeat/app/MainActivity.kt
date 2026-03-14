@@ -25,8 +25,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            val systemDark = isSystemInDarkTheme()
-            var isDarkTheme by rememberSaveable { mutableStateOf(systemDark) }
+            var isDarkTheme by rememberSaveable { mutableStateOf(true) }
             var showSplash by rememberSaveable { mutableStateOf(true) }
 
             LaunchedEffect(Unit) {
