@@ -75,15 +75,14 @@ fun HeartBeatScreen(
             Spacer(modifier = Modifier
                 .statusBarsPadding()
                 .height(16.dp))
-            Row(
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
             ) {
                 // Left — back arrow + logo
                 Row(
+                    modifier = Modifier.align(Alignment.CenterStart),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
@@ -119,16 +118,20 @@ fun HeartBeatScreen(
                         color = colors.textPrimary
                     )
                 }
-                // Center — signal badge (only during active recording)
+                // Center — signal badge, absolutely centered on screen
                 if (!isCompleted && viewingRecord == null && isActive) {
-                    SignalBadge(signalQuality, colors)
+                    Box(modifier = Modifier.align(Alignment.Center)) {
+                        SignalBadge(signalQuality, colors)
+                    }
                 }
                 // Right — theme toggle
-                ThemeToggle(
-                    isDark = isDarkTheme,
-                    onToggle = onToggleTheme,
-                    colors = colors
-                )
+                Box(modifier = Modifier.align(Alignment.CenterEnd)) {
+                    ThemeToggle(
+                        isDark = isDarkTheme,
+                        onToggle = onToggleTheme,
+                        colors = colors
+                    )
+                }
             }
 
             // ── Screen content ──
