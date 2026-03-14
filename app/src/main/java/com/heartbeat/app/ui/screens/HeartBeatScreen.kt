@@ -399,16 +399,18 @@ private fun MonitorTab(
                     center = center
                 )
 
+                // Outer ring — pulses with heartbeat
                 drawCircle(
                     color = colors.accent.copy(alpha = 0.18f),
-                    radius = maxRadius,
+                    radius = maxRadius * glowPulse,
                     center = center,
                     style = Stroke(width = 1.5f)
                 )
 
+                // Inner ring — pulses with heartbeat
                 drawCircle(
                     color = colors.accent.copy(alpha = 0.08f),
-                    radius = maxRadius * 0.84f,
+                    radius = maxRadius * 0.84f * glowPulse,
                     center = center,
                     style = Stroke(width = 1f)
                 )
@@ -435,7 +437,7 @@ private fun MonitorTab(
                     else colors.textPrimary.copy(
                         alpha = if (isActive) breatheAlpha else 0.1f
                     ),
-                    modifier = Modifier.scale(if (hasBpm) pulseScale else 1f)
+                    modifier = Modifier
                 )
 
                 Text(
@@ -626,19 +628,25 @@ private fun MonitorTab(
         )
     }
 
-    // ── Results Screen ──
-    if (recordingState == RecordingState.COMPLETED && lastSessionRecord != null) {
-        RecordDetailScreen(
-            record = lastSessionRecord!!,
-            title = "Session Complete",
-            primaryAction = "Done",
-            secondaryAction = "Measure Again",
-            onPrimaryAction = { viewModel.dismissResults() },
-            onSecondaryAction = {
-                viewModel.dismissResults()
-                showInstructionModal = true
-            }
-        )
+    // ── Results Screen with fade transition ──
+    AnimatedVisibility(
+        visible = recordingState == RecordingState.COMPLETED && lastSessionRecord != null,
+        enter = fadeIn(tween(500)),
+        exit = fadeOut(tween(300))
+    ) {
+        lastSessionRecord?.let { record ->
+            RecordDetailScreen(
+                record = record,
+                title = "Session Complete",
+                primaryAction = "Done",
+                secondaryAction = "Measure Again",
+                onPrimaryAction = { viewModel.dismissResults() },
+                onSecondaryAction = {
+                    viewModel.dismissResults()
+                    showInstructionModal = true
+                }
+            )
+        }
     }
 }
 
