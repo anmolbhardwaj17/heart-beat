@@ -174,7 +174,8 @@ fun SplashScreen() {
         Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(bottom = 24.dp, start = 40.dp, end = 40.dp)
+                .navigationBarsPadding()
+                .padding(bottom = 16.dp, start = 40.dp, end = 40.dp)
                 .alpha(fadeAnim.value),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
