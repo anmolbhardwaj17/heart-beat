@@ -319,20 +319,21 @@ fun RecordDetailScreen(
 
         Spacer(modifier = Modifier.weight(0.15f))
 
-        // ── Action button — accent colored, matches Start Listening position ──
+        // ── Action button — neutral/grey style ──
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(48.dp)
                 .clip(RoundedCornerShape(14.dp))
-                .background(colors.accent)
+                .background(colors.surface)
+                .border(1.dp, colors.textTertiary.copy(alpha = 0.2f), RoundedCornerShape(14.dp))
                 .clickable(onClick = onPrimaryAction),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 primaryAction,
                 style = HeartBeatTypography.titleMedium,
-                color = Color.White
+                color = colors.textPrimary
             )
         }
 

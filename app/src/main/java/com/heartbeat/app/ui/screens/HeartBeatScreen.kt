@@ -639,9 +639,11 @@ private fun MonitorTab(
                 .fillMaxWidth()
                 .height(48.dp)
                 .clip(buttonShape)
-                .background(
-                    if (isActive) colors.buttonBackground
-                    else colors.textPrimary
+                .then(
+                    if (isActive) Modifier
+                        .background(colors.surface)
+                        .border(1.dp, colors.textTertiary.copy(alpha = 0.2f), buttonShape)
+                    else Modifier.background(colors.textPrimary)
                 )
                 .clickable { toggleRecording() },
             contentAlignment = Alignment.Center
@@ -651,7 +653,7 @@ private fun MonitorTab(
                     else if (isActive) "Finishing\u2026"
                     else "Start Listening",
                 style = HeartBeatTypography.titleMedium,
-                color = if (isActive) Color.White else colors.background
+                color = if (isActive) colors.textPrimary else colors.background
             )
         }
 
