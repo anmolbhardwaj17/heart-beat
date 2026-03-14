@@ -82,12 +82,12 @@ fun HeartBeatScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                // Left — back arrow + logo
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     if (viewingRecord != null || isCompleted) {
-                        // Back arrow for detail screens
                         Box(
                             modifier = Modifier
                                 .size(32.dp)
@@ -119,16 +119,16 @@ fun HeartBeatScreen(
                         color = colors.textPrimary
                     )
                 }
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    ThemeToggle(
-                        isDark = isDarkTheme,
-                        onToggle = onToggleTheme,
-                        colors = colors
-                    )
+                // Center — signal badge (only during active recording)
+                if (!isCompleted && viewingRecord == null && isActive) {
+                    SignalBadge(signalQuality, colors)
                 }
+                // Right — theme toggle
+                ThemeToggle(
+                    isDark = isDarkTheme,
+                    onToggle = onToggleTheme,
+                    colors = colors
+                )
             }
 
             // ── Screen content ──
@@ -418,15 +418,7 @@ private fun MonitorTab(
             .padding(bottom = 56.dp), // space for floating bottom tab bar
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Spacer(modifier = Modifier.weight(0.1f))
-
-        // ── Signal Badge — above BPM ring ──
-        if (isActive) {
-            SignalBadge(signalQuality, colors)
-            Spacer(modifier = Modifier.height(16.dp))
-        }
-
-        Spacer(modifier = Modifier.weight(0.08f))
+        Spacer(modifier = Modifier.weight(0.18f))
 
         Box(
             contentAlignment = Alignment.Center,
