@@ -193,7 +193,7 @@ fun SplashScreen() {
             Text(
                 text = "anmolbhardwaj.com",
                 style = HeartBeatTypography.caption.copy(fontWeight = FontWeight.W500),
-                color = colors.textTertiary.copy(alpha = 0.7f),
+                color = colors.accent.copy(alpha = 0.7f),
                 modifier = Modifier.clickable { uriHandler.openUri("https://anmolbhardwaj.com") }
             )
         }
