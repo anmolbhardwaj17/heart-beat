@@ -41,6 +41,7 @@ import java.util.*
 fun RecordDetailScreen(
     record: HeartBeatRecord,
     title: String = "Session Complete",
+    showHeader: Boolean = true,
     primaryAction: String = "Done",
     secondaryAction: String? = null,
     onPrimaryAction: () -> Unit,
@@ -58,48 +59,43 @@ fun RecordDetailScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(colors.background)
-            .systemBarsPadding()
+            .then(if (showHeader) Modifier.systemBarsPadding() else Modifier)
             .padding(horizontal = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // ── Header ──
-        Spacer(modifier = Modifier.height(16.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+        if (showHeader) {
+            // ── Header (standalone mode) ──
+            Spacer(modifier = Modifier.height(16.dp))
             Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                // Heart icon
-                Canvas(modifier = Modifier.size(18.dp).semantics { contentDescription = "Heart rate" }) {
-                    val w = size.width
-                    val h = size.height
-                    val path = Path().apply {
-                        moveTo(w * 0.5f, h * 0.85f)
-                        cubicTo(w * 0.15f, h * 0.55f, w * -0.05f, h * 0.25f, w * 0.25f, h * 0.1f)
-                        cubicTo(w * 0.38f, h * 0.02f, w * 0.5f, h * 0.15f, w * 0.5f, h * 0.3f)
-                        cubicTo(w * 0.5f, h * 0.15f, w * 0.62f, h * 0.02f, w * 0.75f, h * 0.1f)
-                        cubicTo(w * 1.05f, h * 0.25f, w * 0.85f, h * 0.55f, w * 0.5f, h * 0.85f)
-                        close()
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Canvas(modifier = Modifier.size(18.dp).semantics { contentDescription = "Heart rate" }) {
+                        val w = size.width
+                        val h = size.height
+                        val path = Path().apply {
+                            moveTo(w * 0.5f, h * 0.85f)
+                            cubicTo(w * 0.15f, h * 0.55f, w * -0.05f, h * 0.25f, w * 0.25f, h * 0.1f)
+                            cubicTo(w * 0.38f, h * 0.02f, w * 0.5f, h * 0.15f, w * 0.5f, h * 0.3f)
+                            cubicTo(w * 0.5f, h * 0.15f, w * 0.62f, h * 0.02f, w * 0.75f, h * 0.1f)
+                            cubicTo(w * 1.05f, h * 0.25f, w * 0.85f, h * 0.55f, w * 0.5f, h * 0.85f)
+                            close()
+                        }
+                        drawPath(path, colors.accent)
                     }
-                    drawPath(path, colors.accent)
+                    Text(title, style = HeartBeatTypography.titleLarge, color = colors.textPrimary)
                 }
                 Text(
-                    text = title,
-                    style = HeartBeatTypography.titleLarge,
-                    color = colors.textPrimary
+                    text = dateFormat.format(Date(record.timestamp)),
+                    style = HeartBeatTypography.labelTiny.copy(letterSpacing = 0.sp),
+                    color = colors.textTertiary
                 )
             }
-            // Timestamp badge
-            Text(
-                text = dateFormat.format(Date(record.timestamp)),
-                style = HeartBeatTypography.labelTiny.copy(letterSpacing = 0.sp),
-                color = colors.textTertiary
-            )
         }
 
         // ── BPM Hero with ripple animation ──

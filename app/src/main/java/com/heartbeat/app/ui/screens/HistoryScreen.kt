@@ -34,6 +34,7 @@ import java.util.*
 @Composable
 fun HistoryScreen(
     records: List<HeartBeatRecord>,
+    showHeader: Boolean = true,
     onClearHistory: () -> Unit,
     onDeleteRecord: (Int) -> Unit = {},
     onViewRecord: (HeartBeatRecord) -> Unit = {}
@@ -47,32 +48,58 @@ fun HistoryScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .background(colors.background)
-                .systemBarsPadding()
+                .then(if (showHeader) Modifier.systemBarsPadding() else Modifier)
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 72.dp)
         ) {
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "History",
-                    style = HeartBeatTypography.titleLarge.copy(fontSize = 24.sp),
-                    color = colors.textPrimary
-                )
-                if (records.isNotEmpty()) {
-                    Box(
-                        modifier = Modifier
-                            .size(44.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(colors.accent.copy(alpha = 0.1f))
-                            .clickable { showClearConfirm = true },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        TrashIcon(color = colors.accent, modifier = Modifier.size(18.dp))
+            if (showHeader) {
+                Spacer(modifier = Modifier.height(16.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "History",
+                        style = HeartBeatTypography.titleLarge.copy(fontSize = 24.sp),
+                        color = colors.textPrimary
+                    )
+                    if (records.isNotEmpty()) {
+                        Box(
+                            modifier = Modifier
+                                .size(44.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(colors.accent.copy(alpha = 0.1f))
+                                .clickable { showClearConfirm = true },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            TrashIcon(color = colors.accent, modifier = Modifier.size(18.dp))
+                        }
+                    }
+                }
+            } else {
+                // Sub-header when global header is shown
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "${records.size} recording${if (records.size != 1) "s" else ""}",
+                        style = HeartBeatTypography.bodySmall,
+                        color = colors.textTertiary
+                    )
+                    if (records.isNotEmpty()) {
+                        Box(
+                            modifier = Modifier
+                                .size(44.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(colors.accent.copy(alpha = 0.1f))
+                                .clickable { showClearConfirm = true },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            TrashIcon(color = colors.accent, modifier = Modifier.size(18.dp))
+                        }
                     }
                 }
             }

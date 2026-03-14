@@ -56,58 +56,143 @@ fun HeartBeatScreen(
     val colors = HeartBeatTheme.colors
     var selectedTab by remember { mutableIntStateOf(0) }
     var viewingRecord by remember { mutableStateOf<com.heartbeat.app.data.HeartBeatRecord?>(null) }
-
-    // Full-page history detail with fade transition
-    AnimatedContent(
-        targetState = viewingRecord,
-        transitionSpec = {
-            fadeIn(tween(400)) togetherWith fadeOut(tween(300))
-        },
-        label = "historyDetail"
-    ) { record ->
-        if (record != null) {
-            RecordDetailScreen(
-                record = record,
-                title = "Recording",
-                primaryAction = "Back",
-                onPrimaryAction = { viewingRecord = null }
-            )
-        } else {
+    val recordingState by viewModel.recordingState.collectAsState()
+    val signalQuality by viewModel.signalQuality.collectAsState()
+    val isActive = recordingState == RecordingState.RECORDING ||
+            recordingState == RecordingState.WARMING_UP ||
+            recordingState == RecordingState.FINISHING
+    val isCompleted = recordingState == RecordingState.COMPLETED
+    val lastSessionRecord by viewModel.lastSessionRecord.collectAsState()
+    val history by viewModel.history.collectAsState()
 
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(colors.background)
     ) {
-        when (selectedTab) {
-            0 -> MonitorTab(
-                viewModel = viewModel,
-                isDarkTheme = isDarkTheme,
-                onToggleTheme = onToggleTheme,
-                colors = colors
-            )
-            1 -> {
-                val history by viewModel.history.collectAsState()
-                HistoryScreen(
-                    records = history,
-                    onClearHistory = { viewModel.clearHistory() },
-                    onDeleteRecord = { index -> viewModel.deleteRecord(index) },
-                    onViewRecord = { record -> viewingRecord = record }
-                )
+        Column(modifier = Modifier.fillMaxSize()) {
+            // ── Global Header ──
+            Spacer(modifier = Modifier
+                .statusBarsPadding()
+                .height(16.dp))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    if (viewingRecord != null || isCompleted) {
+                        // Back arrow for detail screens
+                        Box(
+                            modifier = Modifier
+                                .size(32.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable {
+                                    if (isCompleted) viewModel.dismissResults()
+                                    else viewingRecord = null
+                                },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Canvas(modifier = Modifier.size(16.dp)) {
+                                val w = size.width; val h = size.height
+                                val path = Path().apply {
+                                    moveTo(w * 0.65f, h * 0.15f)
+                                    lineTo(w * 0.25f, h * 0.5f)
+                                    lineTo(w * 0.65f, h * 0.85f)
+                                }
+                                drawPath(path, color = colors.textPrimary, style = Stroke(width = 2.5f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                            }
+                        }
+                    }
+                    HeartIconWithRings(
+                        color = colors.accent,
+                        modifier = Modifier.size(28.dp)
+                    )
+                    Text(
+                        text = "HeartBeat",
+                        style = HeartBeatTypography.titleLarge,
+                        color = colors.textPrimary
+                    )
+                }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    ThemeToggle(
+                        isDark = isDarkTheme,
+                        onToggle = onToggleTheme,
+                        colors = colors
+                    )
+                    // Contextual right actions
+                    if (!isCompleted && viewingRecord == null && isActive) {
+                        SignalBadge(signalQuality, colors)
+                    }
+                }
+            }
+
+            // ── Screen content ──
+            AnimatedContent(
+                targetState = Triple(viewingRecord, isCompleted, selectedTab),
+                transitionSpec = {
+                    fadeIn(tween(350)) togetherWith fadeOut(tween(250))
+                },
+                label = "screenContent"
+            ) { (viewRecord, completed, tab) ->
+                when {
+                    viewRecord != null -> {
+                        RecordDetailScreen(
+                            record = viewRecord,
+                            showHeader = false,
+                            primaryAction = "Back",
+                            onPrimaryAction = { viewingRecord = null }
+                        )
+                    }
+                    completed && lastSessionRecord != null -> {
+                        RecordDetailScreen(
+                            record = lastSessionRecord!!,
+                            showHeader = false,
+                            primaryAction = "Done",
+                            secondaryAction = "Measure Again",
+                            onPrimaryAction = { viewModel.dismissResults() },
+                            onSecondaryAction = {
+                                viewModel.dismissResults()
+                            }
+                        )
+                    }
+                    tab == 1 -> {
+                        HistoryScreen(
+                            records = history,
+                            showHeader = false,
+                            onClearHistory = { viewModel.clearHistory() },
+                            onDeleteRecord = { index -> viewModel.deleteRecord(index) },
+                            onViewRecord = { rec -> viewingRecord = rec }
+                        )
+                    }
+                    else -> {
+                        MonitorTab(
+                            viewModel = viewModel,
+                            colors = colors
+                        )
+                    }
+                }
             }
         }
 
-        // Bottom tab bar
-        BottomTabBar(
-            selectedTab = selectedTab,
-            onTabSelected = { selectedTab = it },
-            colors = colors,
-            modifier = Modifier.align(Alignment.BottomCenter)
-        )
+        // Bottom tab bar — only on main screens
+        if (!isCompleted && viewingRecord == null) {
+            BottomTabBar(
+                selectedTab = selectedTab,
+                onTabSelected = { selectedTab = it },
+                colors = colors,
+                modifier = Modifier.align(Alignment.BottomCenter)
+            )
+        }
     }
-
-        } // else (no viewing record)
-    } // AnimatedContent
 }
 
 // ── Bottom Tab Bar — Floating pill with sliding animation ──
@@ -250,8 +335,6 @@ private fun ClockIcon(color: Color) {
 @Composable
 private fun MonitorTab(
     viewModel: HeartBeatViewModel,
-    isDarkTheme: Boolean,
-    onToggleTheme: () -> Unit,
     colors: HeartBeatColorScheme
 ) {
     val heartBeatInfo by viewModel.heartBeatInfo.collectAsState()
@@ -266,7 +349,6 @@ private fun MonitorTab(
     val bpm = heartBeatInfo.bpm
     val hasBpm = bpm > 0
     val timeRemaining by viewModel.timeRemaining.collectAsState()
-    val lastSessionRecord by viewModel.lastSessionRecord.collectAsState()
     var showInstructionModal by remember { mutableStateOf(false) }
 
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -339,47 +421,10 @@ private fun MonitorTab(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .systemBarsPadding()
             .padding(horizontal = 20.dp)
             .padding(bottom = 72.dp), // space for floating bottom tab bar
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // ── Header ──
-        Spacer(modifier = Modifier.height(16.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                HeartIconWithRings(
-                    color = colors.accent,
-                    modifier = Modifier.size(28.dp)
-                )
-                Text(
-                    text = "HeartBeat",
-                    style = HeartBeatTypography.titleLarge,
-                    color = colors.textPrimary
-                )
-            }
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                ThemeToggle(
-                    isDark = isDarkTheme,
-                    onToggle = onToggleTheme,
-                    colors = colors
-                )
-                if (isActive) {
-                    SignalBadge(signalQuality, colors)
-                }
-            }
-        }
-
         // ── BPM Hero ──
         Spacer(modifier = Modifier.weight(0.2f))
 
@@ -454,27 +499,28 @@ private fun MonitorTab(
                     style = HeartBeatTypography.bpmLabel,
                     color = colors.textTertiary
                 )
+            }
+        }
 
-                if (hasBpm) {
-                    Spacer(modifier = Modifier.height(6.dp))
-                    val (zone, zoneColor) = getHeartRateZone(bpm, colors)
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Box(
-                            Modifier
-                                .size(7.dp)
-                                .clip(CircleShape)
-                                .background(zoneColor)
-                        )
-                        Text(
-                            text = zone.uppercase(),
-                            style = HeartBeatTypography.zoneBadge,
-                            color = zoneColor
-                        )
-                    }
-                }
+        // Zone badge — outside the ring with spacing
+        if (hasBpm) {
+            Spacer(modifier = Modifier.height(12.dp))
+            val (zone, zoneColor) = getHeartRateZone(bpm, colors)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Box(
+                    Modifier
+                        .size(7.dp)
+                        .clip(CircleShape)
+                        .background(zoneColor)
+                )
+                Text(
+                    text = zone.uppercase(),
+                    style = HeartBeatTypography.zoneBadge,
+                    color = zoneColor
+                )
             }
         }
 
@@ -637,26 +683,6 @@ private fun MonitorTab(
         )
     }
 
-    // ── Results Screen with fade transition ──
-    AnimatedVisibility(
-        visible = recordingState == RecordingState.COMPLETED && lastSessionRecord != null,
-        enter = fadeIn(tween(500)),
-        exit = fadeOut(tween(300))
-    ) {
-        lastSessionRecord?.let { record ->
-            RecordDetailScreen(
-                record = record,
-                title = "Session Complete",
-                primaryAction = "Done",
-                secondaryAction = "Measure Again",
-                onPrimaryAction = { viewModel.dismissResults() },
-                onSecondaryAction = {
-                    viewModel.dismissResults()
-                    showInstructionModal = true
-                }
-            )
-        }
-    }
 }
 
 // ── Instruction Modal ──
