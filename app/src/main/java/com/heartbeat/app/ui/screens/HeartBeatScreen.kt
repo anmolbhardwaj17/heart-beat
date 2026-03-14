@@ -413,7 +413,7 @@ private fun MonitorTab(
                     color = colors.accent.copy(alpha = 0.18f),
                     radius = maxRadius * glowPulse,
                     center = center,
-                    style = Stroke(width = 1.5f)
+                    style = Stroke(width = 3f)
                 )
 
                 // Inner ring — pulses with heartbeat
@@ -421,7 +421,7 @@ private fun MonitorTab(
                     color = colors.accent.copy(alpha = 0.08f),
                     radius = maxRadius * 0.84f * glowPulse,
                     center = center,
-                    style = Stroke(width = 1f)
+                    style = Stroke(width = 2f)
                 )
 
                 if (hasBpm) {
