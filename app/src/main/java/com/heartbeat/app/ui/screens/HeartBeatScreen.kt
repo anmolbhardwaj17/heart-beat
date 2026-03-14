@@ -128,10 +128,6 @@ fun HeartBeatScreen(
                         onToggle = onToggleTheme,
                         colors = colors
                     )
-                    // Contextual right actions
-                    if (!isCompleted && viewingRecord == null && isActive) {
-                        SignalBadge(signalQuality, colors)
-                    }
                 }
             }
 
@@ -422,11 +418,19 @@ private fun MonitorTab(
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = 20.dp)
-            .padding(bottom = 72.dp), // space for floating bottom tab bar
+            .navigationBarsPadding()
+            .padding(bottom = 56.dp), // space for floating bottom tab bar
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // ── BPM Hero ──
-        Spacer(modifier = Modifier.weight(0.2f))
+        Spacer(modifier = Modifier.weight(0.1f))
+
+        // ── Signal Badge — above BPM ring ──
+        if (isActive) {
+            SignalBadge(signalQuality, colors)
+            Spacer(modifier = Modifier.height(16.dp))
+        }
+
+        Spacer(modifier = Modifier.weight(0.08f))
 
         Box(
             contentAlignment = Alignment.Center,

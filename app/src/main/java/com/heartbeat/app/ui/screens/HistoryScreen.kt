@@ -40,7 +40,6 @@ fun HistoryScreen(
     onViewRecord: (HeartBeatRecord) -> Unit = {}
 ) {
     val colors = HeartBeatTheme.colors
-    var showClearConfirm by remember { mutableStateOf(false) }
     var deleteIndex by remember { mutableIntStateOf(-1) }
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -50,61 +49,18 @@ fun HistoryScreen(
                 .background(colors.background)
                 .then(if (showHeader) Modifier.systemBarsPadding() else Modifier)
                 .padding(horizontal = 20.dp)
-                .padding(bottom = 72.dp)
+                .navigationBarsPadding()
+                .padding(bottom = 56.dp)
         ) {
             if (showHeader) {
                 Spacer(modifier = Modifier.height(16.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "History",
-                        style = HeartBeatTypography.titleLarge.copy(fontSize = 24.sp),
-                        color = colors.textPrimary
-                    )
-                    if (records.isNotEmpty()) {
-                        Box(
-                            modifier = Modifier
-                                .size(44.dp)
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(colors.accent.copy(alpha = 0.1f))
-                                .clickable { showClearConfirm = true },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            TrashIcon(color = colors.accent, modifier = Modifier.size(18.dp))
-                        }
-                    }
-                }
-            } else {
-                // Sub-header when global header is shown
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "${records.size} recording${if (records.size != 1) "s" else ""}",
-                        style = HeartBeatTypography.bodySmall,
-                        color = colors.textTertiary
-                    )
-                    if (records.isNotEmpty()) {
-                        Box(
-                            modifier = Modifier
-                                .size(44.dp)
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(colors.accent.copy(alpha = 0.1f))
-                                .clickable { showClearConfirm = true },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            TrashIcon(color = colors.accent, modifier = Modifier.size(18.dp))
-                        }
-                    }
-                }
+                Text(
+                    text = "History",
+                    style = HeartBeatTypography.titleLarge.copy(fontSize = 24.sp),
+                    color = colors.textPrimary
+                )
+                Spacer(modifier = Modifier.height(8.dp))
             }
-
-            Spacer(modifier = Modifier.height(8.dp))
 
             Text(
                 text = "${records.size} recording${if (records.size != 1) "s" else ""}",
@@ -112,7 +68,7 @@ fun HistoryScreen(
                 color = colors.textTertiary
             )
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             if (records.isEmpty()) {
                 Box(
@@ -159,16 +115,6 @@ fun HistoryScreen(
             )
         }
 
-        if (showClearConfirm) {
-            ConfirmDialog(
-                colors = colors,
-                title = "Clear all history?",
-                message = "This will permanently remove all ${records.size} recording${if (records.size != 1) "s" else ""}. This cannot be undone.",
-                confirmText = "Clear All",
-                onConfirm = { onClearHistory(); showClearConfirm = false },
-                onDismiss = { showClearConfirm = false }
-            )
-        }
     }
 }
 
