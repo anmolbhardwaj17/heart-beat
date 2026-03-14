@@ -884,8 +884,8 @@ private fun ThemeToggle(
                 val h = size.height
                 val center = Offset(w / 2, h / 2)
                 val col = if (!isDark) colors.accent else colors.textTertiary
-                // Center circle
-                drawCircle(color = col, radius = w * 0.22f, center = center, style = Stroke(width = 2f))
+                // Center circle — solid fill
+                drawCircle(color = col, radius = w * 0.22f, center = center)
                 // 8 rays
                 for (i in 0 until 8) {
                     val angle = Math.toRadians(i * 45.0)
