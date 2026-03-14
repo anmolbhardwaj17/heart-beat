@@ -344,8 +344,6 @@ private fun MonitorTab(
     val bpm = heartBeatInfo.bpm
     val hasBpm = bpm > 0
     val timeRemaining by viewModel.timeRemaining.collectAsState()
-    var showInstructionModal by remember { mutableStateOf(false) }
-
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
@@ -364,7 +362,7 @@ private fun MonitorTab(
         if (isActive) {
             viewModel.stopRecording()
         } else {
-            showInstructionModal = true
+            startWithPermissionCheck()
         }
     }
 
@@ -428,7 +426,7 @@ private fun MonitorTab(
             // Illustration with pulse ring border
             Box(
                 contentAlignment = Alignment.Center,
-                modifier = Modifier.size(180.dp)
+                modifier = Modifier.size(220.dp)
             ) {
                 // Faded pulse rings behind illustration
                 Canvas(modifier = Modifier.fillMaxSize()) {
@@ -451,7 +449,7 @@ private fun MonitorTab(
                         else R.drawable.illustration_idle_light
                     ),
                     contentDescription = "Place phone on chest",
-                    modifier = Modifier.size(120.dp),
+                    modifier = Modifier.size(160.dp),
                     contentScale = ContentScale.Fit
                 )
             }
@@ -467,10 +465,11 @@ private fun MonitorTab(
             Spacer(modifier = Modifier.height(10.dp))
 
             Text(
-                text = "Place your phone\u2019s microphone against\nyour chest and stay still for 30 seconds.",
-                style = HeartBeatTypography.bodySmall,
+                text = "Place your phone\u2019s microphone against your chest and stay still for 30 seconds.",
+                style = HeartBeatTypography.bodySmall.copy(lineHeight = 20.sp),
                 color = colors.textTertiary,
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 4.dp)
             )
 
             Spacer(modifier = Modifier.height(28.dp))
@@ -674,159 +673,6 @@ private fun MonitorTab(
         Spacer(modifier = Modifier.height(24.dp))
     }
 
-    // ── Instruction Modal with fade animation ──
-    AnimatedVisibility(
-        visible = showInstructionModal,
-        enter = fadeIn(tween(250)),
-        exit = fadeOut(tween(200))
-    ) {
-        InstructionModal(
-            colors = colors,
-            onDismiss = { showInstructionModal = false },
-            onStart = {
-                showInstructionModal = false
-                startWithPermissionCheck()
-            }
-        )
-    }
-
-}
-
-// ── Instruction Modal ──
-
-@Composable
-private fun InstructionModal(
-    colors: HeartBeatColorScheme,
-    onDismiss: () -> Unit,
-    onStart: () -> Unit
-) {
-    // Scrim
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.6f))
-            .clickable(onClick = onDismiss),
-        contentAlignment = Alignment.Center
-    ) {
-        // Modal card
-        Column(
-            modifier = Modifier
-                .padding(horizontal = 32.dp)
-                .clip(RoundedCornerShape(24.dp))
-                .background(colors.surface)
-                .border(1.dp, colors.border, RoundedCornerShape(24.dp))
-                .clickable(enabled = false, onClick = {}) // block scrim click
-                .padding(28.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            // Illustration
-            Image(
-                painter = painterResource(
-                    id = if (colors.isDark) R.drawable.illustration_instruction_dark
-                    else R.drawable.illustration_instruction_light
-                ),
-                contentDescription = "Place phone on chest",
-                modifier = Modifier
-                    .size(160.dp)
-                    .clip(RoundedCornerShape(20.dp)),
-                contentScale = ContentScale.Crop
-            )
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            Text(
-                text = "Ready to listen?",
-                style = HeartBeatTypography.titleLarge.copy(fontSize = 20.sp),
-                color = colors.textPrimary
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Text(
-                text = "Place your phone\u2019s microphone firmly against your chest, on the left side. Stay still and breathe normally.",
-                style = HeartBeatTypography.bodySmall.copy(lineHeight = 20.sp),
-                color = colors.textTertiary,
-                textAlign = TextAlign.Center
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // Tips
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                InstructionTip(text = "Press the mic flat against skin or thin clothing", colors = colors)
-                InstructionTip(text = "Minimize movement and background noise", colors = colors)
-                InstructionTip(text = "Wait a few seconds for the signal to lock", colors = colors)
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // Start button
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(colors.accent)
-                    .clickable(onClick = onStart),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = "Start Listening",
-                    style = HeartBeatTypography.titleMedium,
-                    color = Color.White
-                )
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // Cancel
-            Text(
-                text = "Cancel",
-                style = HeartBeatTypography.bodySmall,
-                color = colors.textTertiary,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .clickable(onClick = onDismiss)
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Disclaimer
-            Text(
-                text = "This app is for informational purposes only and is not a medical device. Results may not be accurate. Do not use for medical decisions.",
-                style = HeartBeatTypography.caption.copy(lineHeight = 18.sp),
-                color = colors.textTertiary.copy(alpha = 0.5f),
-                textAlign = TextAlign.Center
-            )
-        }
-    }
-}
-
-@Composable
-private fun InstructionTip(text: String, colors: HeartBeatColorScheme) {
-    Row(
-        verticalAlignment = Alignment.Top,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .padding(top = 6.dp)
-                .size(5.dp)
-                .clip(CircleShape)
-                .background(colors.accent.copy(alpha = 0.5f))
-        )
-        Text(
-            text = text,
-            style = HeartBeatTypography.bodySmall,
-            color = colors.textSecondary
-        )
-    }
 }
 
 // ── Theme Toggle ──
