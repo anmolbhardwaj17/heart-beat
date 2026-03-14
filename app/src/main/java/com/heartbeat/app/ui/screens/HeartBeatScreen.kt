@@ -668,7 +668,7 @@ private fun MonitorTab(
             )
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(24.dp))
     }
 
     // ── Instruction Modal with fade animation ──
