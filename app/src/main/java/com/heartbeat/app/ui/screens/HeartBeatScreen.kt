@@ -57,16 +57,22 @@ fun HeartBeatScreen(
     var selectedTab by remember { mutableIntStateOf(0) }
     var viewingRecord by remember { mutableStateOf<com.heartbeat.app.data.HeartBeatRecord?>(null) }
 
-    // Full-page history detail
-    if (viewingRecord != null) {
-        RecordDetailScreen(
-            record = viewingRecord!!,
-            title = "Recording",
-            primaryAction = "Back",
-            onPrimaryAction = { viewingRecord = null }
-        )
-        return
-    }
+    // Full-page history detail with fade transition
+    AnimatedContent(
+        targetState = viewingRecord,
+        transitionSpec = {
+            fadeIn(tween(400)) togetherWith fadeOut(tween(300))
+        },
+        label = "historyDetail"
+    ) { record ->
+        if (record != null) {
+            RecordDetailScreen(
+                record = record,
+                title = "Recording",
+                primaryAction = "Back",
+                onPrimaryAction = { viewingRecord = null }
+            )
+        } else {
 
     Box(
         modifier = Modifier
@@ -99,6 +105,9 @@ fun HeartBeatScreen(
             modifier = Modifier.align(Alignment.BottomCenter)
         )
     }
+
+        } // else (no viewing record)
+    } // AnimatedContent
 }
 
 // ── Bottom Tab Bar — Floating pill with sliding animation ──
