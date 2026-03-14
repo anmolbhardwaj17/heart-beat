@@ -418,216 +418,226 @@ private fun MonitorTab(
             .fillMaxSize()
             .padding(horizontal = 20.dp)
             .navigationBarsPadding()
-            .padding(bottom = 56.dp), // space for floating bottom tab bar
+            .padding(bottom = 56.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Spacer(modifier = Modifier.weight(0.18f))
+        if (!isActive && !hasBpm && recordingState == RecordingState.IDLE) {
+            // ══════ IDLE STATE — instruction screen ══════
+            Spacer(modifier = Modifier.weight(0.12f))
 
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier.size(180.dp)
-        ) {
-            Canvas(modifier = Modifier.fillMaxSize()) {
-                val center = Offset(size.width / 2, size.height / 2)
-                val maxRadius = size.minDimension / 2
-
-                val glowAlpha = if (hasBpm) 0.14f else if (isActive) 0.04f else 0f
-                val glowPulse = if (hasBpm) pulseScale else 1f
-
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        colors = listOf(
-                            colors.accent.copy(alpha = glowAlpha * 0.8f),
-                            colors.accent.copy(alpha = glowAlpha * 0.3f),
-                            Color.Transparent
+            // Illustration with pulse ring border
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier.size(180.dp)
+            ) {
+                // Faded pulse rings behind illustration
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    val center = Offset(size.width / 2, size.height / 2)
+                    val maxR = size.minDimension / 2
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(colors.accent.copy(alpha = 0.03f), Color.Transparent),
+                            center = center, radius = maxR
                         ),
-                        center = center,
-                        radius = maxRadius * glowPulse
+                        radius = maxR, center = center
+                    )
+                    drawCircle(color = colors.accent.copy(alpha = 0.08f), radius = maxR, center = center, style = Stroke(width = 2f))
+                    drawCircle(color = colors.accent.copy(alpha = 0.04f), radius = maxR * 0.84f, center = center, style = Stroke(width = 1f))
+                }
+                // Person illustration
+                Image(
+                    painter = painterResource(
+                        id = if (colors.isDark) R.drawable.illustration_idle_dark
+                        else R.drawable.illustration_idle_light
                     ),
-                    radius = maxRadius * glowPulse,
-                    center = center
+                    contentDescription = "Place phone on chest",
+                    modifier = Modifier.size(120.dp),
+                    contentScale = ContentScale.Fit
                 )
+            }
 
-                // Outer ring — pulses with heartbeat
-                drawCircle(
-                    color = colors.accent.copy(alpha = 0.18f),
-                    radius = maxRadius * glowPulse,
-                    center = center,
-                    style = Stroke(width = 3f)
-                )
+            Spacer(modifier = Modifier.height(24.dp))
 
-                // Inner ring — pulses with heartbeat
-                drawCircle(
-                    color = colors.accent.copy(alpha = 0.08f),
-                    radius = maxRadius * 0.84f * glowPulse,
-                    center = center,
-                    style = Stroke(width = 2f)
-                )
+            Text(
+                text = "Measure your heart rate",
+                style = HeartBeatTypography.titleLarge.copy(fontSize = 22.sp),
+                color = colors.textPrimary
+            )
 
-                if (hasBpm) {
-                    for (progress in listOf(ring1, ring2, ring3)) {
-                        val radius = maxRadius * 0.3f + maxRadius * 0.7f * progress
-                        val alpha = 0.15f * (1f - progress)
-                        drawCircle(
-                            color = colors.accent.copy(alpha = alpha),
-                            radius = radius,
+            Spacer(modifier = Modifier.height(10.dp))
+
+            Text(
+                text = "Place your phone\u2019s microphone against\nyour chest and stay still for 30 seconds.",
+                style = HeartBeatTypography.bodySmall,
+                color = colors.textTertiary,
+                textAlign = TextAlign.Center
+            )
+
+            Spacer(modifier = Modifier.height(28.dp))
+
+            // 3 step indicators
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                IdleStepRow("1", "Position", "Mic flat against left chest", colors)
+                IdleStepRow("2", "Be still & quiet", "Minimize movement and background noise", colors)
+                IdleStepRow("3", "Wait", "Results in about 30 seconds", colors)
+            }
+
+            Spacer(modifier = Modifier.weight(0.15f))
+
+        } else {
+            // ══════ ACTIVE / RECORDING STATE ══════
+            Spacer(modifier = Modifier.weight(0.18f))
+
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier.size(180.dp)
+            ) {
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    val center = Offset(size.width / 2, size.height / 2)
+                    val maxRadius = size.minDimension / 2
+
+                    val glowAlpha = if (hasBpm) 0.14f else if (isActive) 0.04f else 0f
+                    val glowPulse = if (hasBpm) pulseScale else 1f
+
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(
+                                colors.accent.copy(alpha = glowAlpha * 0.8f),
+                                colors.accent.copy(alpha = glowAlpha * 0.3f),
+                                Color.Transparent
+                            ),
                             center = center,
-                            style = Stroke(width = 1.2f)
-                        )
+                            radius = maxRadius * glowPulse
+                        ),
+                        radius = maxRadius * glowPulse,
+                        center = center
+                    )
+
+                    drawCircle(
+                        color = colors.accent.copy(alpha = 0.18f),
+                        radius = maxRadius * glowPulse,
+                        center = center,
+                        style = Stroke(width = 3f)
+                    )
+
+                    drawCircle(
+                        color = colors.accent.copy(alpha = 0.08f),
+                        radius = maxRadius * 0.84f * glowPulse,
+                        center = center,
+                        style = Stroke(width = 2f)
+                    )
+
+                    if (hasBpm) {
+                        for (progress in listOf(ring1, ring2, ring3)) {
+                            val radius = maxRadius * 0.3f + maxRadius * 0.7f * progress
+                            val alpha = 0.15f * (1f - progress)
+                            drawCircle(
+                                color = colors.accent.copy(alpha = alpha),
+                                radius = radius,
+                                center = center,
+                                style = Stroke(width = 1.2f)
+                            )
+                        }
                     }
                 }
-            }
 
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(
-                    text = if (hasBpm) "$bpm" else if (isActive) "--" else "\u2014",
-                    style = HeartBeatTypography.bpmNumber,
-                    color = if (hasBpm) colors.textPrimary
-                    else colors.textPrimary.copy(
-                        alpha = if (isActive) breatheAlpha else 0.1f
-                    ),
-                    modifier = Modifier
-                )
-
-                Text(
-                    text = "BPM",
-                    style = HeartBeatTypography.bpmLabel,
-                    color = colors.textTertiary
-                )
-            }
-        }
-
-        // Zone badge — outside the ring with spacing
-        if (hasBpm) {
-            Spacer(modifier = Modifier.height(20.dp))
-            val (zone, zoneColor) = getHeartRateZone(bpm, colors)
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Box(
-                    Modifier
-                        .size(7.dp)
-                        .clip(CircleShape)
-                        .background(zoneColor)
-                )
-                Text(
-                    text = zone.uppercase(),
-                    style = HeartBeatTypography.zoneBadge,
-                    color = zoneColor
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.weight(0.08f))
-
-        // ── Waveform card ──
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
-                .background(colors.surface)
-                .border(1.dp, colors.border, RoundedCornerShape(16.dp))
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 16.dp, end = 16.dp, top = 14.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = if (hasBpm) "BEAT PATTERN" else "SIGNAL",
-                    style = HeartBeatTypography.labelTiny,
-                    color = colors.textTertiary
-                )
-                if (isActive && heartBeatInfo.confidence > 0.01f) {
-                    val pct = (heartBeatInfo.confidence * 100).toInt()
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        text = "${pct}%",
-                        style = HeartBeatTypography.monoSmall.copy(
-                            fontWeight = FontWeight.W600
-                        ),
-                        color = colors.accent
+                        text = if (hasBpm) "$bpm" else "--",
+                        style = HeartBeatTypography.bpmNumber,
+                        color = if (hasBpm) colors.textPrimary
+                        else colors.textPrimary.copy(alpha = breatheAlpha),
+                        modifier = Modifier
+                    )
+                    Text(
+                        text = "BPM",
+                        style = HeartBeatTypography.bpmLabel,
+                        color = colors.textTertiary
                     )
                 }
             }
-            WaveformView(
-                waveformData = waveformData,
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)
-            )
-        }
 
-        Spacer(modifier = Modifier.height(10.dp))
-
-        // ── Stats row ──
-        AnimatedVisibility(
-            visible = isActive && hasBpm,
-            enter = fadeIn(tween(400)),
-            exit = fadeOut(tween(200))
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                StatCard(
-                    "MS INTERVAL",
-                    "${(60_000.0 / bpm.coerceAtLeast(1)).toInt()}",
-                    Modifier.weight(1f),
-                    colors = colors
-                )
-                StatCard(
-                    "CONFIDENCE",
-                    when {
-                        heartBeatInfo.confidence > 0.25f -> "High"
-                        heartBeatInfo.confidence > 0.12f -> "Med"
-                        else -> "Low"
-                    },
-                    Modifier.weight(1f),
-                    colors = colors
-                )
-                StatCard(
-                    "SIGNAL LOCK",
-                    if (signalQuality == SignalQuality.GOOD) "ON" else "--",
-                    Modifier.weight(1f),
-                    valueColor = if (signalQuality == SignalQuality.GOOD) colors.green
-                    else colors.textTertiary,
-                    colors = colors
-                )
+            // Zone badge
+            if (hasBpm) {
+                Spacer(modifier = Modifier.height(20.dp))
+                val (zone, zoneColor) = getHeartRateZone(bpm, colors)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Box(Modifier.size(7.dp).clip(CircleShape).background(zoneColor))
+                    Text(zone.uppercase(), style = HeartBeatTypography.zoneBadge, color = zoneColor)
+                }
             }
+
+            Spacer(modifier = Modifier.weight(0.08f))
+
+            // Waveform card
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(colors.surface)
+                    .border(1.dp, colors.border, RoundedCornerShape(16.dp))
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = if (hasBpm) "BEAT PATTERN" else "SIGNAL",
+                        style = HeartBeatTypography.labelTiny,
+                        color = colors.textTertiary
+                    )
+                    if (isActive && heartBeatInfo.confidence > 0.01f) {
+                        val pct = (heartBeatInfo.confidence * 100).toInt()
+                        Text("${pct}%", style = HeartBeatTypography.monoSmall.copy(fontWeight = FontWeight.W600), color = colors.accent)
+                    }
+                }
+                WaveformView(waveformData = waveformData, modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp))
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            // Stats row
+            AnimatedVisibility(visible = isActive && hasBpm, enter = fadeIn(tween(400)), exit = fadeOut(tween(200))) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    StatCard("MS INTERVAL", "${(60_000.0 / bpm.coerceAtLeast(1)).toInt()}", Modifier.weight(1f), colors = colors)
+                    StatCard("CONFIDENCE", when { heartBeatInfo.confidence > 0.25f -> "High"; heartBeatInfo.confidence > 0.12f -> "Med"; else -> "Low" }, Modifier.weight(1f), colors = colors)
+                    StatCard("SIGNAL LOCK", if (signalQuality == SignalQuality.GOOD) "ON" else "--", Modifier.weight(1f), valueColor = if (signalQuality == SignalQuality.GOOD) colors.green else colors.textTertiary, colors = colors)
+                }
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            // Heart Rate Zones card
+            AnimatedVisibility(visible = isActive && hasBpm, enter = fadeIn(tween(400)), exit = fadeOut(tween(200))) {
+                HeartRateZonesCard(bpm = bpm, colors = colors)
+            }
+
+            Spacer(modifier = Modifier.weight(0.06f))
+
+            // Status
+            Text(
+                text = when {
+                    recordingState == RecordingState.WARMING_UP -> "Warming up\u2026"
+                    hasBpm -> heartBeatInfo.status
+                    else -> "Analyzing audio for heartbeat\u2026"
+                },
+                style = HeartBeatTypography.bodySmall,
+                color = colors.textTertiary,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 32.dp)
+            )
+
+            Spacer(modifier = Modifier.height(10.dp))
         }
 
-        Spacer(modifier = Modifier.height(10.dp))
-
-        // ── Heart Rate Zones card ──
-        AnimatedVisibility(
-            visible = isActive && hasBpm,
-            enter = fadeIn(tween(400)),
-            exit = fadeOut(tween(200))
-        ) {
-            HeartRateZonesCard(bpm = bpm, colors = colors)
-        }
-
-        Spacer(modifier = Modifier.weight(0.06f))
-
-        // ── Status ──
-        Text(
-            text = when {
-                recordingState == RecordingState.IDLE ->
-                    "Place your phone\u2019s mic against your chest"
-                recordingState == RecordingState.WARMING_UP -> "Warming up\u2026"
-                hasBpm -> heartBeatInfo.status
-                else -> "Analyzing audio for heartbeat\u2026"
-            },
-            style = HeartBeatTypography.bodySmall,
-            color = colors.textTertiary,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(horizontal = 32.dp)
-        )
-
-        Spacer(modifier = Modifier.height(10.dp))
-
-        // ── Button ──
+        // ── Button — always visible ──
         val buttonShape = RoundedCornerShape(14.dp)
         Box(
             modifier = Modifier
@@ -911,6 +921,45 @@ private fun ThemeToggle(
 }
 
 // ── Heart Rate Zones Card ──
+
+@Composable
+private fun IdleStepRow(
+    number: String,
+    title: String,
+    subtitle: String,
+    colors: HeartBeatColorScheme
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(colors.accent.copy(alpha = 0.08f)),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = number,
+                style = HeartBeatTypography.bodyMedium.copy(fontWeight = FontWeight.W700),
+                color = colors.accent
+            )
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                text = title,
+                style = HeartBeatTypography.bodyMedium.copy(fontWeight = FontWeight.W600),
+                color = colors.textPrimary
+            )
+            Text(
+                text = subtitle,
+                style = HeartBeatTypography.caption,
+                color = colors.textTertiary
+            )
+        }
+    }
+}
 
 @Composable
 private fun HeartRateZonesCard(
