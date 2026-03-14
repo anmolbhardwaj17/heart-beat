@@ -33,7 +33,7 @@ object HeartBeatTypography {
     val titleLarge = TextStyle(
         fontFamily = fontFamily,
         fontWeight = FontWeight.W700,
-        fontSize = 17.sp,
+        fontSize = 18.sp,
         letterSpacing = (-0.3).sp
     )
 
@@ -61,7 +61,7 @@ object HeartBeatTypography {
     val bodySmall = TextStyle(
         fontFamily = fontFamily,
         fontWeight = FontWeight.W400,
-        fontSize = 13.sp,
+        fontSize = 14.sp,
         letterSpacing = 0.sp
     )
 
@@ -72,18 +72,20 @@ object HeartBeatTypography {
         letterSpacing = (-0.3).sp
     )
 
+    // Card labels, section headers (e.g. BEAT PATTERN, MS INTERVAL)
     val labelSmall = TextStyle(
         fontFamily = fontFamily,
         fontWeight = FontWeight.W600,
-        fontSize = 11.sp,
-        letterSpacing = 1.sp
+        fontSize = 12.sp,
+        letterSpacing = 0.8.sp
     )
 
+    // Small labels (zone bar labels, nav labels, timestamps)
     val labelTiny = TextStyle(
         fontFamily = fontFamily,
         fontWeight = FontWeight.W600,
-        fontSize = 10.sp,
-        letterSpacing = 0.8.sp
+        fontSize = 11.sp,
+        letterSpacing = 0.6.sp
     )
 
     val bpmLabel = TextStyle(
@@ -96,8 +98,16 @@ object HeartBeatTypography {
     val zoneBadge = TextStyle(
         fontFamily = fontFamily,
         fontWeight = FontWeight.W700,
-        fontSize = 11.sp,
-        letterSpacing = 1.sp
+        fontSize = 12.sp,
+        letterSpacing = 0.8.sp
+    )
+
+    // Disclaimer / fine print
+    val caption = TextStyle(
+        fontFamily = fontFamily,
+        fontWeight = FontWeight.W400,
+        fontSize = 12.sp,
+        letterSpacing = 0.sp
     )
 
     val mono = TextStyle(
@@ -110,7 +120,7 @@ object HeartBeatTypography {
     val monoSmall = TextStyle(
         fontFamily = FontFamily.Monospace,
         fontWeight = FontWeight.W400,
-        fontSize = 11.sp,
+        fontSize = 12.sp,
         letterSpacing = 0.sp
     )
 }

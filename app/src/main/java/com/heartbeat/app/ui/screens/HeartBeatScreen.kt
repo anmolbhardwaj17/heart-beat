@@ -748,10 +748,7 @@ private fun InstructionModal(
             // Disclaimer
             Text(
                 text = "This app is for informational purposes only and is not a medical device. Results may not be accurate. Do not use for medical decisions.",
-                style = HeartBeatTypography.labelTiny.copy(
-                    letterSpacing = 0.sp,
-                    lineHeight = 14.sp
-                ),
+                style = HeartBeatTypography.caption.copy(lineHeight = 18.sp),
                 color = colors.textTertiary.copy(alpha = 0.5f),
                 textAlign = TextAlign.Center
             )

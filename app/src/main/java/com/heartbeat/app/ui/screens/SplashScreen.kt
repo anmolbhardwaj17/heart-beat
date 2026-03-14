@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -181,18 +182,15 @@ fun SplashScreen() {
         ) {
             Text(
                 text = "For informational purposes only. Not a medical device.",
-                style = HeartBeatTypography.labelTiny.copy(
-                    letterSpacing = 0.sp,
-                    lineHeight = 14.sp
-                ),
-                color = colors.textTertiary.copy(alpha = 0.35f),
+                style = HeartBeatTypography.caption.copy(lineHeight = 18.sp),
+                color = colors.textTertiary.copy(alpha = 0.45f),
                 textAlign = TextAlign.Center
             )
             Spacer(modifier = Modifier.height(10.dp))
             Text(
                 text = "anmolbhardwaj.com",
-                style = HeartBeatTypography.labelTiny.copy(letterSpacing = 0.3.sp),
-                color = colors.textTertiary.copy(alpha = 0.5f)
+                style = HeartBeatTypography.caption.copy(fontWeight = FontWeight.W500),
+                color = colors.textTertiary.copy(alpha = 0.6f)
             )
         }
     }
