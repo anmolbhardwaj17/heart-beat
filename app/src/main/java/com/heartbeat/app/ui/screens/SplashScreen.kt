@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.heartbeat.app.ui.theme.HeartBeatTheme
@@ -169,15 +170,29 @@ fun SplashScreen() {
             )
         }
 
-        // Version number
-        Text(
-            text = "v1.0.0",
-            style = HeartBeatTypography.labelTiny.copy(letterSpacing = 0.5.sp),
-            color = colors.textTertiary.copy(alpha = 0.4f),
+        // Bottom section — disclaimer + website
+        Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(bottom = 32.dp)
-                .alpha(fadeAnim.value)
-        )
+                .padding(bottom = 24.dp, start = 40.dp, end = 40.dp)
+                .alpha(fadeAnim.value),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = "For informational purposes only. Not a medical device.",
+                style = HeartBeatTypography.labelTiny.copy(
+                    letterSpacing = 0.sp,
+                    lineHeight = 14.sp
+                ),
+                color = colors.textTertiary.copy(alpha = 0.35f),
+                textAlign = TextAlign.Center
+            )
+            Spacer(modifier = Modifier.height(10.dp))
+            Text(
+                text = "anmolbhardwaj.com",
+                style = HeartBeatTypography.labelTiny.copy(letterSpacing = 0.3.sp),
+                color = colors.textTertiary.copy(alpha = 0.5f)
+            )
+        }
     }
 }

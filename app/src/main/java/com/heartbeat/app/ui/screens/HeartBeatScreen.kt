@@ -344,9 +344,9 @@ private fun MonitorTab(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                HeartIcon(
+                HeartIconWithRings(
                     color = colors.accent,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(28.dp)
                 )
                 Text(
                     text = "HeartBeat",
@@ -944,19 +944,29 @@ private fun HeartRateZonesCard(
     }
 }
 
-// ── Heart icon ──
+// ── Heart icon with pulse rings (matches splash/app icon) ──
 
 @Composable
-private fun HeartIcon(color: Color, modifier: Modifier = Modifier) {
+private fun HeartIconWithRings(color: Color, modifier: Modifier = Modifier) {
     Canvas(modifier = modifier) {
-        val w = size.width
-        val h = size.height
+        val center = Offset(size.width / 2, size.height / 2)
+        val maxR = size.minDimension / 2
+
+        // Outer ring
+        drawCircle(color = color.copy(alpha = 0.18f), radius = maxR, center = center, style = Stroke(width = 1.2f))
+        // Inner ring
+        drawCircle(color = color.copy(alpha = 0.08f), radius = maxR * 0.82f, center = center, style = Stroke(width = 0.8f))
+
+        // Heart shape centered and scaled
+        val s = size.minDimension * 0.38f
+        val ox = (size.width - s) / 2
+        val oy = (size.height - s) / 2 + s * 0.02f
         val path = Path().apply {
-            moveTo(w * 0.5f, h * 0.85f)
-            cubicTo(w * 0.15f, h * 0.55f, w * -0.05f, h * 0.25f, w * 0.25f, h * 0.1f)
-            cubicTo(w * 0.38f, h * 0.02f, w * 0.5f, h * 0.15f, w * 0.5f, h * 0.3f)
-            cubicTo(w * 0.5f, h * 0.15f, w * 0.62f, h * 0.02f, w * 0.75f, h * 0.1f)
-            cubicTo(w * 1.05f, h * 0.25f, w * 0.85f, h * 0.55f, w * 0.5f, h * 0.85f)
+            moveTo(ox + s * 0.5f, oy + s * 0.85f)
+            cubicTo(ox + s * 0.15f, oy + s * 0.55f, ox - s * 0.05f, oy + s * 0.25f, ox + s * 0.25f, oy + s * 0.1f)
+            cubicTo(ox + s * 0.38f, oy + s * 0.02f, ox + s * 0.5f, oy + s * 0.15f, ox + s * 0.5f, oy + s * 0.3f)
+            cubicTo(ox + s * 0.5f, oy + s * 0.15f, ox + s * 0.62f, oy + s * 0.02f, ox + s * 0.75f, oy + s * 0.1f)
+            cubicTo(ox + s * 1.05f, oy + s * 0.25f, ox + s * 0.85f, oy + s * 0.55f, ox + s * 0.5f, oy + s * 0.85f)
             close()
         }
         drawPath(path, color)
