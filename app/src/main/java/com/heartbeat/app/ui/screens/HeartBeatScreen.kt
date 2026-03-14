@@ -153,11 +153,7 @@ fun HeartBeatScreen(
                             record = lastSessionRecord!!,
                             showHeader = false,
                             primaryAction = "Done",
-                            secondaryAction = "Measure Again",
-                            onPrimaryAction = { viewModel.dismissResults() },
-                            onSecondaryAction = {
-                                viewModel.dismissResults()
-                            }
+                            onPrimaryAction = { viewModel.dismissResults() }
                         )
                     }
                     tab == 1 -> {

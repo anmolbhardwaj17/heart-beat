@@ -60,7 +60,8 @@ fun RecordDetailScreen(
         modifier = Modifier
             .fillMaxSize()
             .then(if (showHeader) Modifier.systemBarsPadding() else Modifier)
-            .padding(horizontal = 20.dp),
+            .padding(horizontal = 20.dp)
+            .navigationBarsPadding(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         if (showHeader) {
@@ -198,8 +199,8 @@ fun RecordDetailScreen(
             }
         }
 
-        // Zone badge
-        Spacer(modifier = Modifier.height(6.dp))
+        // Zone badge — 20dp spacing to match monitor screen
+        Spacer(modifier = Modifier.height(20.dp))
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -316,42 +317,26 @@ fun RecordDetailScreen(
             }
         }
 
-        Spacer(modifier = Modifier.weight(0.12f))
+        Spacer(modifier = Modifier.weight(0.15f))
 
-        // ── Actions ──
-        if (secondaryAction != null) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(colors.accent)
-                    .clickable(onClick = onSecondaryAction),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(secondaryAction, style = HeartBeatTypography.titleMedium, color = Color.White)
-            }
-            Spacer(modifier = Modifier.height(8.dp))
-        }
-
+        // ── Action button — accent colored, matches Start Listening position ──
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(48.dp)
                 .clip(RoundedCornerShape(14.dp))
-                .background(colors.surface)
-                .border(1.dp, colors.textTertiary.copy(alpha = 0.2f), RoundedCornerShape(14.dp))
+                .background(colors.accent)
                 .clickable(onClick = onPrimaryAction),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 primaryAction,
                 style = HeartBeatTypography.titleMedium,
-                color = colors.textPrimary
+                color = Color.White
             )
         }
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(24.dp))
     }
 }
 
