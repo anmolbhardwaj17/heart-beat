@@ -67,7 +67,7 @@ val DarkHeartBeatColors = HeartBeatColorScheme(
 )
 
 val LightHeartBeatColors = HeartBeatColorScheme(
-    background = Color(0xFFF5F5FA),
+    background = Color(0xFFF8F8FB),
     surface = Color.White,
     surfaceElevated = Color.White,
     border = Color(0x0F000000),        // ~6% black

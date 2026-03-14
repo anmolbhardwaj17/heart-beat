@@ -1,5 +1,6 @@
 package com.heartbeat.app.ui.screens
 
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -9,6 +10,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -98,8 +100,31 @@ fun RecordDetailScreen(
             )
         }
 
-        // ── BPM Hero ──
+        // ── BPM Hero with ripple animation ──
         Spacer(modifier = Modifier.weight(0.2f))
+
+        // Animated ripple rings
+        val infiniteTransition = rememberInfiniteTransition(label = "detail")
+        val ring1 by infiniteTransition.animateFloat(
+            initialValue = 0f, targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(2000, easing = LinearEasing)
+            ), label = "ring1"
+        )
+        val ring2 by infiniteTransition.animateFloat(
+            initialValue = 0f, targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(2000, easing = LinearEasing),
+                initialStartOffset = StartOffset(666)
+            ), label = "ring2"
+        )
+        val ring3 by infiniteTransition.animateFloat(
+            initialValue = 0f, targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(2000, easing = LinearEasing),
+                initialStartOffset = StartOffset(1333)
+            ), label = "ring3"
+        )
 
         Box(
             contentAlignment = Alignment.Center,
@@ -137,6 +162,18 @@ fun RecordDetailScreen(
                     center = center,
                     style = Stroke(width = 1f)
                 )
+
+                // Animated ripple rings
+                for (progress in listOf(ring1, ring2, ring3)) {
+                    val radius = maxRadius * 0.3f + maxRadius * 0.7f * progress
+                    val alpha = 0.15f * (1f - progress)
+                    drawCircle(
+                        color = colors.accent.copy(alpha = alpha),
+                        radius = radius,
+                        center = center,
+                        style = Stroke(width = 1.2f)
+                    )
+                }
             }
 
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -295,7 +332,7 @@ fun RecordDetailScreen(
                 .height(48.dp)
                 .clip(RoundedCornerShape(14.dp))
                 .background(colors.surface)
-                .border(1.dp, colors.border, RoundedCornerShape(14.dp))
+                .border(1.dp, colors.textTertiary.copy(alpha = 0.2f), RoundedCornerShape(14.dp))
                 .clickable(onClick = onPrimaryAction),
             contentAlignment = Alignment.Center
         ) {
