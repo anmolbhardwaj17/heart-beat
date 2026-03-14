@@ -572,16 +572,23 @@ private fun MonitorTab(
 
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        text = if (hasBpm) "$bpm" else "--",
+                        text = when {
+                            isCountingDown -> "$countdownValue"
+                            hasBpm -> "$bpm"
+                            else -> "--"
+                        },
                         style = HeartBeatTypography.bpmNumber,
-                        color = if (hasBpm) colors.textPrimary
-                        else colors.textPrimary.copy(alpha = breatheAlpha),
+                        color = when {
+                            isCountingDown -> colors.accent
+                            hasBpm -> colors.textPrimary
+                            else -> colors.textPrimary.copy(alpha = breatheAlpha)
+                        },
                         modifier = Modifier
                     )
                     Text(
-                        text = "BPM",
+                        text = if (isCountingDown) "GET READY" else "BPM",
                         style = HeartBeatTypography.bpmLabel,
-                        color = colors.textTertiary
+                        color = if (isCountingDown) colors.textTertiary else colors.textTertiary
                     )
                 }
             }
@@ -681,13 +688,12 @@ private fun MonitorTab(
         ) {
             Text(
                 text = when {
-                    isCountingDown -> "$countdownValue"
+                    isCountingDown -> "Cancel"
                     isActive && timeRemaining > 0 -> "Stop \u00B7 ${timeRemaining}s"
                     isActive -> "Finishing\u2026"
                     else -> "Start Listening"
                 },
-                style = if (isCountingDown) HeartBeatTypography.titleLarge.copy(fontSize = 24.sp)
-                    else HeartBeatTypography.titleMedium,
+                style = HeartBeatTypography.titleMedium,
                 color = if (isActive || isCountingDown) colors.textPrimary else colors.background
             )
         }
