@@ -36,7 +36,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.runtime.LaunchedEffect
 import androidx.core.content.ContextCompat
+import kotlinx.coroutines.delay
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.heartbeat.app.R
 import com.heartbeat.app.ui.components.WaveformView
@@ -344,22 +346,47 @@ private fun MonitorTab(
     val bpm = heartBeatInfo.bpm
     val hasBpm = bpm > 0
     val timeRemaining by viewModel.timeRemaining.collectAsState()
+    var countdownValue by remember { mutableIntStateOf(0) }
+    val isCountingDown = countdownValue > 0
+
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
-        if (granted) viewModel.startRecording() else viewModel.onPermissionDenied()
+        if (granted) {
+            // Start countdown before recording
+            countdownValue = 3
+        } else {
+            viewModel.onPermissionDenied()
+        }
+    }
+
+    // Countdown coroutine
+    LaunchedEffect(countdownValue) {
+        if (countdownValue > 0) {
+            delay(1000)
+            if (countdownValue == 1) {
+                countdownValue = 0
+                viewModel.startRecording()
+            } else {
+                countdownValue -= 1
+            }
+        }
     }
 
     fun startWithPermissionCheck() {
         val has = ContextCompat.checkSelfPermission(
             context, Manifest.permission.RECORD_AUDIO
         ) == PackageManager.PERMISSION_GRANTED
-        if (has) viewModel.startRecording()
-        else permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+        if (has) {
+            countdownValue = 3
+        } else {
+            permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+        }
     }
 
     fun toggleRecording() {
-        if (isActive) {
+        if (isActive || isCountingDown) {
+            countdownValue = 0
             viewModel.stopRecording()
         } else {
             startWithPermissionCheck()
@@ -419,7 +446,7 @@ private fun MonitorTab(
             .padding(bottom = 56.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        if (!isActive && !hasBpm && recordingState == RecordingState.IDLE) {
+        if (!isActive && !isCountingDown && !hasBpm && recordingState == RecordingState.IDLE) {
             // ══════ IDLE STATE — instruction screen ══════
             Spacer(modifier = Modifier.weight(0.12f))
 
@@ -644,7 +671,7 @@ private fun MonitorTab(
                 .height(48.dp)
                 .clip(buttonShape)
                 .then(
-                    if (isActive) Modifier
+                    if (isActive || isCountingDown) Modifier
                         .background(colors.surface)
                         .border(1.dp, colors.textTertiary.copy(alpha = 0.2f), buttonShape)
                     else Modifier.background(colors.textPrimary)
@@ -653,11 +680,15 @@ private fun MonitorTab(
             contentAlignment = Alignment.Center
         ) {
             Text(
-                text = if (isActive && timeRemaining > 0) "Stop \u00B7 ${timeRemaining}s"
-                    else if (isActive) "Finishing\u2026"
-                    else "Start Listening",
-                style = HeartBeatTypography.titleMedium,
-                color = if (isActive) colors.textPrimary else colors.background
+                text = when {
+                    isCountingDown -> "$countdownValue"
+                    isActive && timeRemaining > 0 -> "Stop \u00B7 ${timeRemaining}s"
+                    isActive -> "Finishing\u2026"
+                    else -> "Start Listening"
+                },
+                style = if (isCountingDown) HeartBeatTypography.titleLarge.copy(fontSize = 24.sp)
+                    else HeartBeatTypography.titleMedium,
+                color = if (isActive || isCountingDown) colors.textPrimary else colors.background
             )
         }
 
