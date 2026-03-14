@@ -32,6 +32,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
@@ -173,7 +175,7 @@ private fun NavTab(
             .clip(RoundedCornerShape(100.dp))
             .background(bgColor)
             .clickable(onClick = onClick)
-            .padding(vertical = 10.dp),
+            .padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
     ) {
@@ -205,7 +207,7 @@ private fun NavTab(
 
 @Composable
 private fun EcgIcon(color: Color) {
-    Canvas(modifier = Modifier.size(18.dp)) {
+    Canvas(modifier = Modifier.size(18.dp).semantics { contentDescription = "Monitor" }) {
         val w = size.width
         val h = size.height
         val path = Path().apply {
@@ -224,7 +226,7 @@ private fun EcgIcon(color: Color) {
 
 @Composable
 private fun ClockIcon(color: Color) {
-    Canvas(modifier = Modifier.size(18.dp)) {
+    Canvas(modifier = Modifier.size(18.dp).semantics { contentDescription = "History" }) {
         val w = size.width
         val h = size.height
         val c = Offset(w / 2, h / 2)
@@ -785,7 +787,7 @@ private fun ThemeToggle(
     onToggle: () -> Unit,
     colors: HeartBeatColorScheme
 ) {
-    val toggleBg = if (isDark) Color(0xFF1A1A1A) else Color(0xFFE8E8F0)
+    val toggleBg = colors.surface
     val activeBg = colors.accent.copy(alpha = 0.15f)
 
     Row(
@@ -821,7 +823,7 @@ private fun ThemeToggle(
                 drawPath(moonPath, color = col)
                 // Inner cutout circle offset to top-right to create crescent
                 drawCircle(
-                    color = if (isDark) Color(0xFF1A1A1A).copy(alpha = 0.85f) else toggleBg,
+                    color = colors.surface.copy(alpha = 0.85f),
                     radius = r * 0.82f,
                     center = Offset(cx + r * 0.55f, cy - r * 0.35f)
                 )
@@ -883,11 +885,11 @@ private fun HeartRateZonesCard(
         else -> 4
     }
     val zoneColors = listOf(
-        Color(0xFF3B82F6),
-        Color(0xFF2ECC71),
-        colors.yellow,
-        colors.accent,
-        Color(0xFF9333EA)
+        colors.zoneResting,
+        colors.zoneNormal,
+        colors.zoneElevated,
+        colors.zoneActive,
+        colors.zoneIntense
     )
     val zoneLabels = listOf("Rest", "Normal", "Elevated", "Active", "Intense")
 
@@ -945,7 +947,7 @@ private fun HeartRateZonesCard(
 
 @Composable
 private fun HeartIconWithRings(color: Color, modifier: Modifier = Modifier) {
-    Canvas(modifier = modifier) {
+    Canvas(modifier = modifier.semantics { contentDescription = "HeartBeat" }) {
         val center = Offset(size.width / 2, size.height / 2)
         val maxR = size.minDimension / 2
 
@@ -1039,9 +1041,9 @@ private fun getHeartRateZone(
     bpm: Int,
     colors: HeartBeatColorScheme
 ): Pair<String, Color> = when {
-    bpm < 60 -> "Resting" to colors.green
-    bpm < 80 -> "Normal" to colors.green
-    bpm < 100 -> "Elevated" to colors.yellow
-    bpm < 140 -> "Active" to colors.accentSoft
-    else -> "Intense" to colors.accent
+    bpm < 60 -> "Resting" to colors.zoneResting
+    bpm < 80 -> "Normal" to colors.zoneNormal
+    bpm < 100 -> "Elevated" to colors.zoneElevated
+    bpm < 140 -> "Active" to colors.zoneActive
+    else -> "Intense" to colors.zoneIntense
 }

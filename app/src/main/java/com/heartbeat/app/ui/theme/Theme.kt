@@ -44,7 +44,7 @@ object HeartBeatTheme {
 
 @Composable
 fun HeartBeatTheme(
-    darkTheme: Boolean = true,
+    darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {
     val colors = if (darkTheme) DarkHeartBeatColors else LightHeartBeatColors

@@ -17,6 +17,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -183,14 +185,16 @@ fun SplashScreen() {
             Text(
                 text = "For informational purposes only. Not a medical device.",
                 style = HeartBeatTypography.caption.copy(lineHeight = 18.sp),
-                color = colors.textTertiary.copy(alpha = 0.45f),
+                color = colors.textTertiary.copy(alpha = 0.6f),
                 textAlign = TextAlign.Center
             )
             Spacer(modifier = Modifier.height(10.dp))
+            val uriHandler = LocalUriHandler.current
             Text(
                 text = "anmolbhardwaj.com",
                 style = HeartBeatTypography.caption.copy(fontWeight = FontWeight.W500),
-                color = colors.textTertiary.copy(alpha = 0.6f)
+                color = colors.textTertiary.copy(alpha = 0.7f),
+                modifier = Modifier.clickable { uriHandler.openUri("https://anmolbhardwaj.com") }
             )
         }
     }

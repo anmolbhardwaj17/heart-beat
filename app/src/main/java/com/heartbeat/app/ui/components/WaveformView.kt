@@ -8,6 +8,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.heartbeat.app.ui.theme.HeartBeatTheme
 import kotlin.math.abs
@@ -23,6 +25,7 @@ fun WaveformView(
         modifier = modifier
             .fillMaxWidth()
             .height(100.dp)
+            .semantics { contentDescription = "Heart rate waveform" }
     ) {
         val width = size.width
         val height = size.height

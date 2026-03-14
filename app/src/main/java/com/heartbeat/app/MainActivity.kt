@@ -15,6 +15,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.heartbeat.app.ui.screens.HeartBeatScreen
+import androidx.compose.foundation.isSystemInDarkTheme
 import com.heartbeat.app.ui.screens.SplashScreen
 import com.heartbeat.app.ui.theme.HeartBeatTheme
 import kotlinx.coroutines.delay
@@ -24,7 +25,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            var isDarkTheme by rememberSaveable { mutableStateOf(true) }
+            val systemDark = isSystemInDarkTheme()
+            var isDarkTheme by rememberSaveable { mutableStateOf(systemDark) }
             var showSplash by rememberSaveable { mutableStateOf(true) }
 
             LaunchedEffect(Unit) {

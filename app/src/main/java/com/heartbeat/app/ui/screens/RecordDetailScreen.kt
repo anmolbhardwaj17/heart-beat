@@ -22,6 +22,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.heartbeat.app.data.HeartBeatRecord
@@ -49,7 +51,7 @@ fun RecordDetailScreen(
     val activeZoneIndex = when (record.zone) {
         "Resting" -> 0; "Normal" -> 1; "Elevated" -> 2; "Active" -> 3; "Intense" -> 4; else -> -1
     }
-    val zoneColors = listOf(Color(0xFF3B82F6), Color(0xFF2ECC71), colors.yellow, colors.accent, Color(0xFF9333EA))
+    val zoneColors = listOf(colors.zoneResting, colors.zoneNormal, colors.zoneElevated, colors.zoneActive, colors.zoneIntense)
     val zoneLabels = listOf("Rest", "Normal", "Elevated", "Active", "Intense")
     val dateFormat = SimpleDateFormat("MMM d, yyyy \u00B7 h:mm a", Locale.getDefault())
 
@@ -73,7 +75,7 @@ fun RecordDetailScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 // Heart icon
-                Canvas(modifier = Modifier.size(18.dp)) {
+                Canvas(modifier = Modifier.size(18.dp).semantics { contentDescription = "Heart rate" }) {
                     val w = size.width
                     val h = size.height
                     val path = Path().apply {
@@ -386,10 +388,10 @@ private fun formatRecordDuration(seconds: Int): String {
 }
 
 private fun getRecordZoneColor(zone: String, colors: HeartBeatColorScheme): Color = when (zone) {
-    "Resting" -> colors.green
-    "Normal" -> colors.green
-    "Elevated" -> colors.yellow
-    "Active" -> colors.accentSoft
-    "Intense" -> colors.accent
+    "Resting" -> colors.zoneResting
+    "Normal" -> colors.zoneNormal
+    "Elevated" -> colors.zoneElevated
+    "Active" -> colors.zoneActive
+    "Intense" -> colors.zoneIntense
     else -> colors.textTertiary
 }

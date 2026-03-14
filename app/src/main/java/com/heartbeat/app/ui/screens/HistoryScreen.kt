@@ -20,6 +20,8 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.heartbeat.app.data.HeartBeatRecord
@@ -64,7 +66,7 @@ fun HistoryScreen(
                 if (records.isNotEmpty()) {
                     Box(
                         modifier = Modifier
-                            .size(36.dp)
+                            .size(44.dp)
                             .clip(RoundedCornerShape(10.dp))
                             .background(colors.accent.copy(alpha = 0.1f))
                             .clickable { showClearConfirm = true },
@@ -232,7 +234,7 @@ private fun HistoryCard(
         }
 
         Box(
-            modifier = Modifier.size(32.dp).clip(RoundedCornerShape(8.dp)).clickable(onClick = onDelete),
+            modifier = Modifier.size(44.dp).clip(RoundedCornerShape(8.dp)).clickable(onClick = onDelete),
             contentAlignment = Alignment.Center
         ) {
             TrashIcon(color = colors.textTertiary.copy(alpha = 0.5f), modifier = Modifier.size(16.dp))
@@ -244,7 +246,7 @@ private fun HistoryCard(
 
 @Composable
 private fun TrashIcon(color: Color, modifier: Modifier = Modifier) {
-    Canvas(modifier = modifier) {
+    Canvas(modifier = modifier.semantics { contentDescription = "Delete" }) {
         val w = size.width; val h = size.height
         val s = Stroke(width = 1.6f, cap = StrokeCap.Round)
         drawLine(color, Offset(w * 0.15f, h * 0.22f), Offset(w * 0.85f, h * 0.22f), strokeWidth = 1.6f, cap = StrokeCap.Round)
@@ -267,6 +269,6 @@ private fun formatDuration(seconds: Int): String {
 }
 
 private fun getZoneColor(zone: String, colors: HeartBeatColorScheme): Color = when (zone) {
-    "Resting" -> colors.green; "Normal" -> colors.green; "Elevated" -> colors.yellow
-    "Active" -> colors.accentSoft; "Intense" -> colors.accent; else -> colors.textTertiary
+    "Resting" -> colors.zoneResting; "Normal" -> colors.zoneNormal; "Elevated" -> colors.zoneElevated
+    "Active" -> colors.zoneActive; "Intense" -> colors.zoneIntense; else -> colors.textTertiary
 }

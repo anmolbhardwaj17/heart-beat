@@ -61,7 +61,7 @@ object HeartBeatTypography {
     val bodySmall = TextStyle(
         fontFamily = fontFamily,
         fontWeight = FontWeight.W400,
-        fontSize = 14.sp,
+        fontSize = 13.sp,
         letterSpacing = 0.sp
     )
 
